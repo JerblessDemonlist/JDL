@@ -33,9 +33,9 @@ export default {
             fetchUnverifiedPacks(),
         ]);
 
-        const levels = list
-            .filter(([level]) => level !== null)
-            .map(([level]) => level);
+            const levels = list
+                .filter(([level]) => level !== null && !level.marker)
+                .map(([level]) => level);
 
         this.levels = levels;
         this.packs = packs;
