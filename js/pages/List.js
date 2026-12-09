@@ -56,6 +56,11 @@ export default {
                 <button v-if="selectedTags.length > 0" class="filter-clear" @click="selectedTags = []">
                     Clear Filters
                 </button>
+                <label class="filter-switch">
+                    <input type="checkbox" v-model="hideMarkers">
+                    <span class="filter-switch-track"></span>
+                    <span class="filter-switch-label">Hide marker levels</span>
+                </label>
             </div>
         </div>
     </div>
@@ -242,6 +247,7 @@ export default {
         selectedTags: [],
         matchAll: false,
         filterOpen: false,
+        hideMarkers: false,
         errors: [],
         roleIconMap,
         store,
@@ -292,7 +298,8 @@ filteredList() {
                 ? this.selectedTags.every((tag) => level?.tags?.includes(tag))
                 : this.selectedTags.some((tag) => level?.tags?.includes(tag))
         );
-        return matchesSearch && matchesTags;
+        const matchesMarker = !this.hideMarkers || !level?.marker;
+        return matchesSearch && matchesTags && matchesMarker;
     });
 },
         level() {
