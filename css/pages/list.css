@@ -366,6 +366,12 @@
     font-size: 0.875rem;
 }
 
+.page-list .filter-panel > .filter-switch {
+    margin-top: 0.75rem;
+    margin-bottom: 0.25rem;
+    padding-inline: 0.25rem;
+}
+
 .page-list .filter-switch input[type="checkbox"] {
     position: absolute;
     opacity: 0;
