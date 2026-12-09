@@ -213,7 +213,7 @@ async mounted() {
         fetchPlayerAchievements(),
         fetchList(),
     ]);
-    this.totalLevels = list ? list.filter(([level]) => level).length : 0;
+    this.totalLevels = list ? list.filter(([level]) => level && !level.marker).length : 0;
     this.leaderboard = leaderboard;
     this.err = err;
     this.icons = icons;
