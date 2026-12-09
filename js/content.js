@@ -84,15 +84,23 @@ export async function fetchLeaderboard() {
     const packs = await fetchPacks();
     
     // NEW: Define totalLevels (N) based on the length of the fetched list
-    const totalLevels = list.length;
+    // Markers don't take a placement, so they're skipped when numbering ranks
+    const ranks = [];
+    let nextRank = 0;
+    list.forEach(([level]) => {
+        ranks.push(level && level.marker ? null : ++nextRank);
+    });
+    const totalLevels = nextRank;
 
     const scoreMap = {};
     const errs = [];
-    list.forEach(([level, err], rank) => {
-        if (err) {
-            errs.push(err);
+        list.forEach(([level, err], index) => {
+            if (err) {
+                errs.push(err);
             return;
         }
+        if (level.marker) return;
+        const rank = ranks[index] - 1;
 
        // Verification
         if (!level.verifier) {
@@ -195,9 +203,9 @@ packs.forEach((pack) => {
             let totalLevelScore = 0;
             pack.levels.forEach((levelId) => {
                 const levelIndex = list.findIndex(([l]) => l && l.id === levelId);
-                if (levelIndex !== -1) {
+                    if (levelIndex !== -1 && ranks[levelIndex] !== null) {
                     const [level] = list[levelIndex];
-                    const levelScore = score(levelIndex + 1, totalLevels, 100, level.percentToQualify);
+                    const levelScore = score(ranks[levelIndex], totalLevels, 100, level.percentToQualify);
                     totalLevelScore += levelScore;
                 }
             });
