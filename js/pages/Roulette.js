@@ -184,13 +184,15 @@ export default {
                 return;
             }
 
-            const fullListMapped = fullList.map(([lvl, _], i) => ({
-                rank: i + 1,
-                id: lvl.id,
-                name: lvl.name,
-                video: lvl.verification,
-            }));
-
+            const fullListMapped = fullList
+                .filter(([lvl]) => !lvl.marker)
+                .map(([lvl, _], i) => ({
+                    rank: i + 1,
+                    id: lvl.id,
+                    name: lvl.name,
+                    video: lvl.verification,
+                }));
+        
             const jerblessListMapped = jerblessList.map(([lvl, _], i) => ({
                 rank: i + 1,
                 id: lvl.id,
