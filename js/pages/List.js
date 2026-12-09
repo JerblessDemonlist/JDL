@@ -36,6 +36,11 @@ export default {
             <button class="filter-toggle" @click="filterOpen = !filterOpen">
                 {{ filterOpen ? 'Hide Filters' : 'Show Filters' }}
             </button>
+            <label class="filter-switch">
+                <input type="checkbox" v-model="hideMarkers">
+                <span class="filter-switch-track"></span>
+                <span class="filter-switch-label">Hide marker levels</span>
+            </label>
             <div v-if="filterOpen" class="filter-content">
                 <div class="filter-match-toggle">
                     <span class="filter-match-label">Match:</span>
@@ -56,11 +61,6 @@ export default {
                 <button v-if="selectedTags.length > 0" class="filter-clear" @click="selectedTags = []">
                     Clear Filters
                 </button>
-                <label class="filter-switch">
-                    <input type="checkbox" v-model="hideMarkers">
-                    <span class="filter-switch-track"></span>
-                    <span class="filter-switch-label">Hide marker levels</span>
-                </label>
             </div>
         </div>
     </div>
