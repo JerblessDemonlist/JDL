@@ -62,8 +62,7 @@ export default {
                 <table class="list" v-if="list">
                     <tr v-for="([level, err], i) in filteredList">
                         <td class="rank">
-                            <p v-if="list.indexOf(filteredList[i]) + 1 <= 999" class="type-label-lg">#{{ list.indexOf(filteredList[i]) + 1 }}</p>
-                            <p v-else class="type-label-lg">Legacy</p>
+                            <p class="type-label-lg">{{ rankLabel(list.indexOf(filteredList[i])) }}</p>
                         </td>
                         <td class="level" :class="{ 'active': selected == list.indexOf(filteredList[i]), 'error': !level }">
                             <button @click="selectLevel(list.indexOf(filteredList[i]))">
@@ -77,7 +76,7 @@ export default {
                 <div class="level" v-if="level">
                     <h1>{{ level.name }}</h1>
                     <p v-if="level.description" class="level-description">{{ level.description }}</p>
-                    <LevelAuthors :author="level.author" :creators="level.creators" :verifier="level.verifier"></LevelAuthors>
+                    <LevelAuthors v-if="!level.marker" :author="level.author" :creators="level.creators" :verifier="level.verifier"></LevelAuthors>
                     <div v-if="levelPacks.length > 0" class="level-packs">
                     <a
                         v-for="pack in levelPacks"
@@ -92,9 +91,9 @@ export default {
                     </div>
                     <iframe class="video" id="videoframe" :src="video" frameborder="0"></iframe>
                     <div class="stats">
-                        <div class="stat">
+                        <div class="stat" v-if="!level.marker">
                             <div class="type-title-sm">Points when completed</div>
-                            <p>{{ score(selected + 1, list.filter(([l]) => l).length, 100, level.percentToQualify) }}</p>
+                            <p>{{ score(selectedRank, totalRanked, 100, level.percentToQualify) }}</p>
                         </div>
                         <div class="stat">
                             <div class="type-title-sm">ID</div>
@@ -115,26 +114,28 @@ export default {
                             <span v-for="tag in level.tags" :key="tag" class="level-tag">{{ tag }}</span>
                         </div>
                     </div>
-                    <h2>Records</h2>
-                    <p v-if="selected + 1 <= 998"><strong>{{ level.percentToQualify }}%</strong> or better to qualify</p>
-                    <p v-else-if="selected + 1 <= 999"><strong>100%</strong> or better to qualify</p>
-                    <p v-else>This level does not accept new records.</p>
-                    <table class="records">
-                        <tr v-for="record in level.records" class="record">
-                            <td class="percent">
-                                <p>{{ record.percent }}%</p>
-                            </td>
-                            <td class="user">
-                                <a :href="record.link" target="_blank" class="type-label-lg">{{ record.user }}</a>
-                            </td>
-                            <td class="mobile">
-                                <img v-if="record.mobile" :src="\`/assets/phone-landscape\${store.dark ? '-dark' : ''}.svg\`" alt="Mobile">
-                            </td>
-                            <td class="hz">
-                                <p>{{ record.hz }}Hz</p>
-                            </td>
-                        </tr>
-                    </table>
+                    <template v-if="!level.marker">
+                        <h2>Records</h2>
+                        <p v-if="selectedRank <= 998"><strong>{{ level.percentToQualify }}%</strong> or better to qualify</p>
+                        <p v-else-if="selectedRank <= 999"><strong>100%</strong> or better to qualify</p>
+                        <p v-else>This level does not accept new records.</p>
+                        <table class="records">
+                            <tr v-for="record in level.records" class="record">
+                                <td class="percent">
+                                    <p>{{ record.percent }}%</p>
+                                </td>
+                                <td class="user">
+                                    <a :href="record.link" target="_blank" class="type-label-lg">{{ record.user }}</a>
+                                </td>
+                                <td class="mobile">
+                                    <img v-if="record.mobile" :src="\`/assets/phone-landscape\${store.dark ? '-dark' : ''}.svg\`" alt="Mobile">
+                                </td>
+                                <td class="hz">
+                                    <p>{{ record.hz }}Hz</p>
+                                </td>
+                            </tr>
+                        </table>
+                    </template>
                 </div>
                 <div v-else class="level" style="height: 100%; justify-content: center; align-items: center;">
                     <p>(ノಠ益ಠ)ノ彡┻━┻</p>
@@ -246,10 +247,20 @@ export default {
         store,
     }),
     computed: {
+        ranks() {
+            let next = 0;
+            return (this.list || []).map(([level]) => (level && level.marker ? null : ++next));
+        },
+        totalRanked() {
+            return this.ranks.filter((rank) => rank !== null).length;
+        },
+        selectedRank() {
+            return this.ranks[this.selected];
+        },
         levelPacks() {
-    if (!this.level || !this.packs || !this.list?.length) return [];
-    try {
-        return this.packs
+        if (!this.level || !this.packs || !this.list?.length) return [];
+        try {
+            return this.packs
             .filter((pack) => pack.levels.includes(this.level.id))
             .map((pack) => {
                 const tier = this.tiers.find((t) => t.id === pack.tier);
@@ -343,6 +354,11 @@ filteredList() {
     methods: {
         embed,
         score,
+        rankLabel(index) {
+            const rank = this.ranks[index];
+            if (rank === null) return '-';
+            return rank <= 999 ? `#${rank}` : 'Legacy';
+        },
         selectLevel(index) {
             this.selected = index;
             const level = this.list[index]?.[0];
