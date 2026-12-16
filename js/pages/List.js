@@ -58,6 +58,26 @@ export default {
                 <span class="filter-switch-label">Hide marker levels</span>
             </label>
             <div v-if="filterOpen" class="filter-content">
+            <div class="filter-length">
+                <span class="filter-length-label">Length:</span>
+                <input
+                    type="text"
+                    v-model="minLength"
+                    placeholder="Min"
+                    title="Minimum length, e.g. 0:45"
+                    class="filter-length-input"
+                    :class="{ invalid: minLength && minSeconds === null }"
+                        />
+                        <span class="filter-length-dash">to</span>
+                        <input
+                            type="text"
+                            v-model="maxLength"
+                            placeholder="Max"
+                            title="Maximum length, e.g. 2:30"
+                            class="filter-length-input"
+                            :class="{ invalid: maxLength && maxSeconds === null }"
+                        />
+                      </div>
                 <div class="filter-match-toggle">
                     <span class="filter-match-label">Match:</span>
                     <button :class="{ active: !matchAll }" @click="matchAll = false">Any</button>
@@ -79,7 +99,7 @@ export default {
                             </div>
                         </div>
                     </div>
-                <button v-if="selectedTags.length > 0" class="filter-clear" @click="selectedTags = []">
+                <button v-if="selectedTags.length > 0 || minLength || maxLength" class="filter-clear" @click="selectedTags = []; minLength = ''; maxLength = ''">
                     Clear Filters
                 </button>
             </div>
@@ -269,6 +289,8 @@ export default {
         matchAll: false,
         filterOpen: false,
         hideMarkers: false,
+        minLength: '',
+        maxLength: '',
         errors: [],
         roleIconMap,
         store,
@@ -326,6 +348,12 @@ groupedTags() {
     }
     return groups;
 },
+minSeconds() {
+    return this.parseLength(this.minLength);
+},
+maxSeconds() {
+    return this.parseLength(this.maxLength);
+},
 filteredList() {
     return this.list.filter(([level]) => {
         const matchesSearch = !this.searchQuery ||
@@ -336,9 +364,17 @@ filteredList() {
                 : this.selectedTags.some((tag) => level?.tags?.includes(tag))
         );
         const matchesMarker = !this.hideMarkers || !level?.marker;
-        return matchesSearch && matchesTags && matchesMarker;
-    });
-},
+        const lengthFilterOn = this.minSeconds !== null || this.maxSeconds !== null;
+        let matchesLength = true;
+        if (lengthFilterOn) {
+            const seconds = level ? this.parseLength(level.length || '1:00') : null;
+            matchesLength = seconds !== null
+                && (this.minSeconds === null || seconds >= this.minSeconds)
+                && (this.maxSeconds === null || seconds <= this.maxSeconds);
+        }
+        return matchesSearch && matchesTags && matchesMarker && matchesLength;
+            });
+        },
         level() {
             if (!this.list?.length) return null;
             return this.list[this.selected]?.[0];
@@ -398,6 +434,12 @@ filteredList() {
     methods: {
         embed,
         score,
+        parseLength(text) {
+            if (!text || !String(text).trim()) return null;
+            const parts = String(text).trim().split(':');
+            if (parts.length > 3 || parts.some((part) => !/^\d+$/.test(part))) return null;
+            return parts.reduce((total, part) => total * 60 + Number(part), 0);
+        },
         rankLabel(index) {
             const rank = this.ranks[index];
             if (rank === null) return '-';
