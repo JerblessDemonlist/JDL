@@ -458,3 +458,44 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
+.page-list .filter-length {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.page-list .filter-length-label,
+.page-list .filter-length-dash {
+    font-family: 'Lexend Deca', sans-serif;
+    font-size: 0.875rem;
+}
+
+.page-list .filter-length-dash {
+    opacity: 0.6;
+}
+
+.page-list .filter-length-input {
+    width: 5rem;
+    box-sizing: border-box;
+    padding: 0.25rem 0.75rem;
+    border: 2px solid var(--color-primary);
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--color-on-background);
+    font-family: 'Lexend Deca', sans-serif;
+    font-size: 0.875rem;
+    outline: none;
+}
+
+.page-list .filter-length-input::placeholder {
+    opacity: 0.5;
+}
+
+.page-list .filter-length-input:focus {
+    background-color: var(--color-background);
+}
+
+.page-list .filter-length-input.invalid {
+    border-color: var(--color-error);
+}
