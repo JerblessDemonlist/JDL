@@ -22,11 +22,11 @@ const tagGroups = [
     },
     {
         name: 'Gameplay',
-        tags: ['Duals', 'Mirror', '2.2 Ship Physics', 'Fast-Paced', 'Slow-Paced', 'Chokepoints', 'Bossfight', 'Flow', 'Gimmicky', 'High CPS', 'Learny', 'Clicksync', 'Precision', 'Double Clicks', 'Timings', 'Unbalanced', 'NC'],
+        tags: ['Duals', 'Mirror', '2.2 Ship Physics', 'Fast-Paced', 'Slow-Paced', 'Chokepoints', 'Bossfight', 'Flow', 'Gimmicky', 'High CPS', 'Learny', 'Clicksync', 'Precision', 'Memory', 'Timings', 'Unbalanced', '2 Player'],
     },
     {
         name: 'Created in',
-        tags: ['1.5', '1.6', '1.7', '1.8', '1.9', '2.0', '2.1', '2.2'],
+        tags: ['1.5', '1.6', '1.6PS', '1.7', '1.8', '1.9', '1.9PS', '2.0', '2.1', '2.2'],
     }
 ];
 
