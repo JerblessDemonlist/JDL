@@ -14,6 +14,22 @@ const roleIconMap = {
     trial: "user-lock",
 };
 
+// Tags shown in the filter panel, in this order. Any tag not listed here appears under "Other".
+const tagGroups = [
+    {
+        name: 'Gamemodes',
+        tags: ['Cube', 'Ship', 'Ball', 'UFO', 'Wave', 'Robot', 'Spider', 'Swing', 'Overall'],
+    },
+    {
+        name: 'Gameplay',
+        tags: ['Duals', 'Mirror', '2.2 Ship Physics', 'Fast-Paced', 'Slow-Paced', 'Chokepoints', 'Bossfight', 'Flow', 'Gimmicky', 'High CPS', 'Learny', 'Clicksync', 'Precision', 'Double Clicks', 'Timings', 'Unbalanced', 'NC'],
+    },
+    {
+        name: 'Created in',
+        tags: ['1.5', '1.6', '1.7', '1.8', '1.9', '2.0', '2.1', '2.2'],
+    }
+];
+
 export default {
     components: { Spinner, LevelAuthors },
     template: `
@@ -47,17 +63,22 @@ export default {
                     <button :class="{ active: !matchAll }" @click="matchAll = false">Any</button>
                     <button :class="{ active: matchAll }" @click="matchAll = true">All</button>
                 </div>
-                <div class="filter-tags">
-                    <button
-                        v-for="tag in allTags"
-                        :key="tag"
-                        class="filter-tag"
-                        :class="{ active: selectedTags.includes(tag) }"
-                        @click="selectedTags.includes(tag) ? selectedTags.splice(selectedTags.indexOf(tag), 1) : selectedTags.push(tag)"
-                    >
-                        {{ tag }}
-                    </button>
-                </div>
+                    <div class="filter-tag-groups">
+                        <div v-for="group in groupedTags" :key="group.name" class="filter-tag-group">
+                            <span class="filter-group-heading">{{ group.name }}</span>
+                            <div class="filter-tags">
+                                <button
+                                    v-for="tag in group.tags"
+                                    :key="tag"
+                                    class="filter-tag"
+                                    :class="{ active: selectedTags.includes(tag) }"
+                                    @click="selectedTags.includes(tag) ? selectedTags.splice(selectedTags.indexOf(tag), 1) : selectedTags.push(tag)"
+                                >
+                                    {{ tag }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 <button v-if="selectedTags.length > 0" class="filter-clear" @click="selectedTags = []">
                     Clear Filters
                 </button>
@@ -288,6 +309,22 @@ allTags() {
         }
     });
     return [...tags].sort();
+},
+groupedTags() {
+    const available = new Set(this.allTags);
+    const used = new Set();
+    const groups = tagGroups
+        .map((group) => {
+            const tags = group.tags.filter((tag) => available.has(tag));
+            tags.forEach((tag) => used.add(tag));
+            return { name: group.name, tags };
+        })
+        .filter((group) => group.tags.length > 0);
+    const other = this.allTags.filter((tag) => !used.has(tag));
+    if (other.length > 0) {
+        groups.push({ name: 'Miscellaneous', tags: other });
+    }
+    return groups;
 },
 filteredList() {
     return this.list.filter(([level]) => {
