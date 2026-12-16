@@ -259,6 +259,29 @@
     background-color: var(--color-background-hover);
     border-radius: 0 0 0.5rem 0.5rem;
     margin-top: 0.25rem;
+    max-height: 40vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) transparent;
+}
+
+.page-list .filter-content > * {
+    flex-shrink: 0;
+}
+
+/* Thin scrollbar for older Safari/Chrome versions */
+.page-list .filter-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.page-list .filter-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.page-list .filter-content::-webkit-scrollbar-thumb {
+    background-color: var(--color-primary);
+    border-radius: 999px;
 }
 
 .page-list .filter-match-toggle {
