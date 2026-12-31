@@ -6,7 +6,7 @@
     "verifier": "Beanie",
     "verification": "https://www.youtube.com/watch?v=x34cJ216x7c",
     "percentToQualify": 70,
-    "tags": "Timings, Chokepoints, Overall",
+    "tags": ["Timings", "Chokepoints", "Overall", "2.1"],
     "length": "1:44",
     "records": [
     ]
