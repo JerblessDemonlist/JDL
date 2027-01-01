@@ -1,13 +1,13 @@
 {
     "id": 122264846 ,
     "name": "Agile",
-    "publisher": "Zeronium",
+    "author": "Zeronium",
     "creators": ["Zeronium"],
     "verifier": "Bluutemp",
-    "verification": "https://www.youtube.com/watch?v=IHHiAsw_Q70",
-    "description": "To be verified in Jerbless by Tylr, who has 69% and 37-100.",
-    "tags": ["Overall", "Wave", "Flow", "Clicksync", "Fast-Paced", "High CPS", "2.2"],
-    "length": "1:04",
+    "verification": "https://youtu.be/OT_2GlSxZdY",
+    "tags": ["Ship", "Wave", "Clicksync", "Flow", "Unbalanced", "2.2"],
+    "length": "1:18",
+    "percenttoqualify": 78,
     "records": [
     ]
 }
